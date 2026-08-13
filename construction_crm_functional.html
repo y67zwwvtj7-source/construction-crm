@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Construction CRM</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--line:#dfe4e8;--text:#17202a;--muted:#6b7280;--blue:#1f4e78;--green:#1b7f4b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--text)}
+.wrap{max-width:1200px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h1{margin:0;font-size:27px}.sub{color:var(--muted);margin-top:3px}
+button{font:inherit;border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#e9edf1;color:var(--text)}.danger{background:#fff0ef;color:var(--red)}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:16px}.tab{background:#e9edf1;color:var(--text);white-space:nowrap}.tab.active{background:var(--blue);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}.card{padding:15px}.label{font-size:12px;color:var(--muted)}.value{font-size:24px;font-weight:800;margin-top:6px}
+.panel{padding:16px;margin-bottom:16px}.panel h2{margin:0 0 13px;font-size:18px}
+.section{display:none}.section.active{display:block}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:800px}th,td{padding:10px 8px;border-bottom:1px solid #edf0f2;text-align:left;font-size:13px}th{font-size:11px;color:var(--muted);text-transform:uppercase}
+.badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f6;font-size:11px}.money{font-variant-numeric:tabular-nums}
+.formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}input,select,textarea{font:inherit;padding:9px;border:1px solid #cfd6dd;border-radius:8px;background:#fff}textarea{min-height:70px;resize:vertical}
+.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.line-items{border:1px solid var(--line);border-radius:10px;overflow:auto}.line-items table{min-width:650px}.small{padding:7px 9px;font-size:12px}
+.notice{background:#eef5fb;border:1px solid #cfe0ee;padding:10px;border-radius:9px;color:#274c69;margin-bottom:12px}
+.empty{text-align:center;color:var(--muted);padding:24px}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}.kpi b{font-size:17px}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.wrap{padding:12px}.cards{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Construction CRM</h1><div class="sub">Jobs • Labor • Extras • Payments • Profit</div></div>
+    <button class="primary" onclick="showSection('new')">+ New Job</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-section="dashboard">Dashboard</button>
+    <button class="tab" data-section="jobs">Jobs</button>
+    <button class="tab" data-section="labor">Labor</button>
+    <button class="tab" data-section="extras">Extras</button>
+    <button class="tab" data-section="payments">Payments</button>
+    <button class="tab" data-section="builders">Builders</button>
+  </div>
+
+  <section id="dashboard" class="section active">
+    <div class="cards">
+      <div class="card"><div class="label">Total Revenue</div><div class="value money" id="mRevenue">$0</div></div>
+      <div class="card"><div class="label">Money Owed</div><div class="value money" id="mOwed">$0</div></div>
+      <div class="card"><div class="label">Labor Cost</div><div class="value money" id="mLabor">$0</div></div>
+      <div class="card"><div class="label">Estimated Profit</div><div class="value money" id="mProfit">$0</div></div>
+      <div class="card"><div class="label">Active Jobs</div><div class="value" id="mActive">0</div></div>
+    </div>
+    <div class="panel"><h2>Active Jobs</h2><div class="table-wrap"><table><thead><tr><th>Address</th><th>Builder</th><th>Type</th><th>Revenue</th><th>Labor</th><th>Profit</th><th>Status</th></tr></thead><tbody id="dashRows"></tbody></table></div></div>
+  </section>
+
+  <section id="jobs" class="section">
+    <div class="panel"><h2>Jobs</h2><div class="table-wrap"><table><thead><tr><th>Job</th><th>Address</th><th>Builder</th><th>Contract</th><th>Extras</th><th>Revenue</th><th>Labor</th><th>Profit</th><th>Status</th><th></th></tr></thead><tbody id="jobRows"></tbody></table></div></div>
+  </section>
+
+  <section id="labor" class="section">
+    <div class="panel"><h2>Labor</h2><div class="table-wrap"><table><thead><tr><th>Job</th><th>Worker</th><th>Rate</th><th>Hours</th><th>Cost</th><th>Date</th></tr></thead><tbody id="laborRows"></tbody></table></div></div>
+  </section>
+
+  <section id="extras" class="section">
+    <div class="panel"><h2>Extras / Change Orders</h2><div class="table-wrap"><table><thead><tr><th>Job</th><th>Description</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody id="extraRows"></tbody></table></div></div>
+  </section>
+
+  <section id="payments" class="section">
+    <div class="panel"><h2>Payments</h2><div class="table-wrap"><table><thead><tr><th>Job</th><th>Due</th><th>Paid</th><th>Balance</th><th>Date</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
+  </section>
+
+  <section id="builders" class="section">
+    <div class="panel"><h2>Builders / Clients</h2><div class="table-wrap"><table><thead><tr><th>Builder</th><th>Jobs</th><th>Revenue</th><th>Outstanding</th></tr></thead><tbody id="builderRows"></tbody></table></div></div>
+  </section>
+
+  <section id="new" class="section">
+    <div class="panel">
+      <h2>New Job</h2>
+      <div class="notice">Enter the quantities and rates you normally use. The CRM calculates the contract price, labor, revenue and estimated profit.</div>
+      <form id="jobForm">
+        <div class="formgrid">
+          <div class="field"><label>Job ID</label><input id="jobId" placeholder="927-BW"></div>
+          <div class="field"><label>Builder / Client</label><input id="builder" required placeholder="Justin"></div>
+          <div class="field"><label>Status</label><select id="status"><option>Pending</option><option>In Progress</option><option>Punch List</option><option>Completed</option><option>Paid</option><option>On Hold</option></select></div>
+          <div class="field full"><label>Address</label><input id="address" required placeholder="927 Boston Way"></div>
+          <div class="field"><label>City</label><input id="city" placeholder="Coralville"></div>
+          <div class="field"><label>Start Date</label><input id="startDate" type="date"></div>
+          <div class="field"><label>Finish Date</label><input id="finishDate" type="date"></div>
+        </div>
+
+        <h3>Scope / Pricing</h3>
+        <div class="line-items">
+          <table><thead><tr><th>Item</th><th>Quantity</th><th>Unit</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody id="scopeRows"></tbody></table>
+        </div>
+
+        <h3>Other</h3>
+        <div class="formgrid">
+          <div class="field"><label>Other Revenue / Fixed Price</label><input id="otherRevenue" type="number" step=".01" value="0"></div>
+          <div class="field"><label>Other Costs</label><input id="otherCosts" type="number" step=".01" value="0"></div>
+          <div class="field"><label>Notes</label><input id="notes" placeholder="Material, access, punch list..."></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi">Contract: <b id="previewContract">$0</b></div>
+          <div class="kpi">Estimated Labor: <b id="previewLabor">$0</b></div>
+          <div class="kpi">Estimated Profit: <b id="previewProfit">$0</b></div>
+        </div>
+        <div class="form-actions"><button type="button" class="secondary" onclick="showSection('dashboard')">Cancel</button><button type="submit" class="primary">Save Job</button></div>
+      </form>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY='constructionCRMDataV1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"jobs":[],"labor":[],"extras":[],"payments":[]}');
+const scopeDefs=[
+ ['Vinyl','sq','vinylSq','vinylRate'],['LP','sq','lpSq','lpRate'],['Tear-off','sq','tearSq','tearRate'],
+ ['Soffit','LF','soffitLf','soffitRate'],['Trim','LF','trimLf','trimRate'],['Coil','LF','coilLf','coilRate']
+];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(n)||0);
+const val=id=>Number($(id).value)||0;
+
+function initScope(){
+ $('scopeRows').innerHTML=scopeDefs.map(([name,unit,q,r])=>`<tr><td>${name}</td><td><input id="${q}" type="number" step=".01" min="0" value="0" style="width:100px"></td><td>${unit}</td><td><input id="${r}" type="number" step=".01" min="0" value="0" style="width:100px"></td><td id="${q}Amt">$0</td></tr>`).join('');
+ scopeDefs.forEach(([, ,q,r])=>{$(q).addEventListener('input',preview);$(r).addEventListener('input',preview)});
+}
+function preview(){
+ let total=val('otherRevenue');
+ scopeDefs.forEach(([, ,q,r])=>{let a=val(q)*val(r);total+=a;$(q+'Amt').textContent=money(a)});
+ let labor=data.labor.filter(x=>x.jobId===($('jobId').value||'__new__')).reduce((s,x)=>s+x.cost,0);
+ // New jobs can enter estimated labor manually in notes later; for first version use a simple fieldless estimate of 0.
+ $('previewContract').textContent=money(total);
+ $('previewLabor').textContent=money(labor);
+ $('previewProfit').textContent=money(total-labor-val('otherCosts'));
+ return total;
+}
+function save(){
+ let id=$('jobId').value.trim()||('JOB-'+String(data.jobs.length+1).padStart(3,'0'));
+ let contract=preview();
+ let scope={};scopeDefs.forEach(([name,,q,r])=>scope[name]={qty:val(q),unitRate:val(r),amount:val(q)*val(r)});
+ data.jobs.push({id,builder:$('builder').value.trim(),address:$('address').value.trim(),city:$('city').value.trim(),status:$('status').value,startDate:$('startDate').value,finishDate:$('finishDate').value,scope,otherRevenue:val('otherRevenue'),otherCosts:val('otherCosts'),notes:$('notes').value.trim(),paid:0});
+ persist(); $('jobForm').reset(); initScope(); preview(); showSection('jobs'); render();
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
+function jobRevenue(j){return Object.values(j.scope||{}).reduce((s,x)=>s+(x.amount||0),0)+(j.otherRevenue||0)}
+function jobLabor(j){return data.labor.filter(x=>x.jobId===j.id).reduce((s,x)=>s+x.cost,0)}
+function jobProfit(j){return jobRevenue(j)-jobLabor(j)-(j.otherCosts||0)}
+function showSection(id){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.section===id));
+ if(id==='new'){initScope();preview()}
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showSection(b.dataset.section));
+$('jobForm').addEventListener('submit',e=>{e.preventDefault();save()});
+function delJob(id){if(confirm('Delete this job?')){data.jobs=data.jobs.filter(j=>j.id!==id);data.labor=data.labor.filter(x=>x.jobId!==id);data.extras=data.extras.filter(x=>x.jobId!==id);data.payments=data.payments.filter(x=>x.jobId!==id);persist();render()}}
+function render(){
+ let revenue=data.jobs.reduce((s,j)=>s+jobRevenue(j),0), labor=data.jobs.reduce((s,j)=>s+jobLabor(j),0), costs=data.jobs.reduce((s,j)=>s+(j.otherCosts||0),0), owed=data.jobs.reduce((s,j)=>s+jobRevenue(j)-(j.paid||0),0);
+ $('mRevenue').textContent=money(revenue);$('mLabor').textContent=money(labor);$('mProfit').textContent=money(revenue-labor-costs);$('mOwed').textContent=money(owed);$('mActive').textContent=data.jobs.filter(j=>!['Completed','Paid'].includes(j.status)).length;
+ let active=data.jobs.filter(j=>!['Completed','Paid'].includes(j.status));
+ $('dashRows').innerHTML=active.map(j=>`<tr><td>${j.address}${j.city?', '+j.city:''}</td><td>${j.builder}</td><td>Job</td><td>${money(jobRevenue(j))}</td><td>${money(jobLabor(j))}</td><td>${money(jobProfit(j))}</td><td><span class="badge">${j.status}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No active jobs.</td></tr>';
+ $('jobRows').innerHTML=data.jobs.map(j=>`<tr><td>${j.id}</td><td>${j.address}</td><td>${j.builder}</td><td>${money(Object.values(j.scope||{}).reduce((s,x)=>s+(x.amount||0),0)+0)}</td><td>${money(j.otherRevenue||0)}</td><td>${money(jobRevenue(j))}</td><td>${money(jobLabor(j))}</td><td>${money(jobProfit(j))}</td><td><span class="badge">${j.status}</span></td><td><button class="danger small" onclick="delJob('${j.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">No jobs yet.</td></tr>';
+ $('laborRows').innerHTML=data.labor.map(x=>`<tr><td>${x.jobId}</td><td>${x.worker}</td><td>${money(x.rate)}</td><td>${x.hours}</td><td>${money(x.cost)}</td><td>${x.date||''}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Labor entries will appear here.</td></tr>';
+ $('extraRows').innerHTML=data.extras.map(x=>`<tr><td>${x.jobId}</td><td>${x.description}</td><td>${money(x.amount)}</td><td>${x.status}</td><td>${x.date||''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Extras will appear here.</td></tr>';
+ $('paymentRows').innerHTML=data.payments.map(x=>`<tr><td>${x.jobId}</td><td>${money(x.due)}</td><td>${money(x.paid)}</td><td>${money(x.due-x.paid)}</td><td>${x.date||''}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Payments will appear here.</td></tr>';
+ let builders=[...new Set(data.jobs.map(j=>j.builder))];
+ $('builderRows').innerHTML=builders.map(b=>{let js=data.jobs.filter(j=>j.builder===b);return `<tr><td>${b}</td><td>${js.length}</td><td>${money(js.reduce((s,j)=>s+jobRevenue(j),0))}</td><td>${money(js.reduce((s,j)=>s+jobRevenue(j)-(j.paid||0),0))}</td></tr>`}).join('')||'<tr><td colspan="4" class="empty">Add a job to build your builder list.</td></tr>';
+}
+initScope();render();
+</script>
+</body>
+</html>
